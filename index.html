@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Genesis World</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--panel:#13181f;--panel2:#1a2030;--border:#252d3d;
+  --accent:#d4a853;--accent2:#6bab72;--accent3:#7b7dc8;--danger:#c05555;
+  --text:#e8dfc8;--text2:#7a8090;--glow:rgba(212,168,83,0.15);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Crimson Text',serif}
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* TOP BAR */
+#topbar{
+  height:48px;background:var(--panel);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;
+  position:relative;z-index:20;
+}
+#topbar h1{
+  font-family:'Cinzel',serif;font-size:17px;color:var(--accent);
+  letter-spacing:4px;text-shadow:0 0 20px rgba(212,168,83,0.5);
+  flex-shrink:0;margin-right:6px;
+}
+.pill{
+  background:var(--panel2);border:1px solid var(--border);border-radius:20px;
+  padding:3px 11px;font-size:12px;display:flex;align-items:center;gap:5px;
+  white-space:nowrap;transition:border-color 0.2s;
+}
+.pill:hover{border-color:var(--accent)}
+.pill b{color:var(--accent);font-size:13px}
+.pill span{color:var(--text2);font-size:11px}
+#yearBadge{
+  font-family:'Cinzel',serif;font-size:13px;color:var(--accent);letter-spacing:2px;
+  margin-left:auto;background:var(--panel2);border:1px solid var(--border);
+  border-radius:6px;padding:4px 12px;
+}
+.ctrl-btn{
+  background:var(--panel2);border:1px solid var(--border);color:var(--text2);
+  padding:4px 10px;border-radius:5px;cursor:pointer;font-size:13px;
+  transition:all 0.15s;font-family:'Cinzel',serif;letter-spacing:1px;
+}
+.ctrl-btn:hover,.ctrl-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(212,168,83,0.08)}
+.ctrl-btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+
+/* MAIN LAYOUT */
+#main{display:flex;flex:1;overflow:hidden}
+
+/* LEFT SIDEBAR */
+#sidebar{
+  width:190px;background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;padding:10px 8px;gap:4px;
+}
+.shead{
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--text2);
+  padding:8px 4px 4px;border-bottom:1px solid var(--border);margin-bottom:2px;
+}
+.tbtn{
+  background:var(--panel2);border:1px solid var(--border);border-radius:6px;
+  padding:7px 9px;cursor:pointer;display:flex;align-items:center;gap:7px;
+  transition:all 0.15s;color:var(--text);font-size:13px;font-family:'Crimson Text',serif;
+  width:100%;text-align:left;
+}
+.tbtn:hover{border-color:var(--accent);background:rgba(212,168,83,0.05)}
+.tbtn.on{border-color:var(--accent);background:rgba(212,168,83,0.1);color:var(--accent);box-shadow:0 0 8px rgba(212,168,83,0.1)}
+.ticon{font-size:15px;flex-shrink:0;width:18px;text-align:center}
+
+/* CANVAS */
+#cWrap{flex:1;position:relative;overflow:hidden;cursor:crosshair;background:#0a1520}
+#gc{display:block;position:absolute;top:0;left:0}
+
+/* RIGHT PANEL */
+#rpanel{
+  width:215px;background:var(--panel);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;padding:10px 8px;
+}
+.rtitle{
+  font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--accent);
+  margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);
+}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:3px 0;
+  border-bottom:1px solid rgba(37,45,61,0.5);font-size:12px}
+.srow .lbl{color:var(--text2)}
+.srow .val{color:var(--accent);font-weight:600;font-size:12px}
+.era-box{
+  background:linear-gradient(135deg,rgba(212,168,83,0.12),rgba(212,168,83,0.03));
+  border:1px solid rgba(212,168,83,0.25);border-radius:6px;padding:7px;
+  text-align:center;margin:6px 0;
+}
+.era-name{font-family:'Cinzel',serif;font-size:12px;color:var(--accent);letter-spacing:1px}
+.era-sub{font-size:11px;color:var(--text2);margin-top:1px;font-style:italic}
+.tech-item{
+  background:var(--panel2);border:1px solid var(--border);border-radius:4px;
+  padding:4px 7px;font-size:11px;margin:2px 0;display:flex;align-items:center;gap:5px;
+}
+.tech-item.done{border-color:var(--accent2);color:var(--accent2)}
+.tech-item.lock{color:var(--text2);opacity:0.5}
+.log-section{margin-top:8px;flex:1}
+.log-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--accent3);
+  margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.loge{font-size:11px;color:var(--text2);padding:2px 0;border-bottom:1px solid rgba(37,45,61,0.3);
+  line-height:1.35;font-style:italic}
+.loge.hi{color:var(--accent)}
+.loge.war{color:var(--danger)}
+.loge.good{color:var(--accent2)}
+
+/* TOOLTIP */
+#tip{
+  position:fixed;background:var(--panel);border:1px solid var(--border);
+  border-radius:7px;padding:8px 12px;font-size:12px;color:var(--text);
+  pointer-events:none;display:none;z-index:999;max-width:200px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.7);line-height:1.6;
+}
+#tip b{color:var(--accent);display:block;margin-bottom:2px;font-family:'Cinzel',serif;font-size:11px}
+
+/* ZOOM INFO */
+#zoomInfo{
+  position:absolute;bottom:10px;left:10px;background:rgba(13,17,23,0.8);
+  border:1px solid var(--border);border-radius:5px;padding:4px 10px;
+  font-size:11px;color:var(--text2);font-family:'Cinzel',serif;letter-spacing:1px;
+  pointer-events:none;z-index:10;
+}
+
+/* CLAN LEGEND */
+#clanLegend{
+  position:absolute;top:10px;left:10px;background:rgba(13,17,23,0.85);
+  border:1px solid var(--border);border-radius:6px;padding:8px 10px;
+  font-size:11px;color:var(--text);z-index:10;min-width:120px;
+}
+#clanLegend .cl-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--text2);margin-bottom:5px}
+.clan-row{display:flex;align-items:center;gap:6px;padding:1px 0}
+.clan-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,0.3)}
+.clan-name{font-size:11px}
+.clan-pop{color:var(--text2);font-size:10px;margin-left:auto}
+
+/* INTRO */
+#intro{
+  position:absolute;inset:0;background:rgba(10,14,20,0.93);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:14px;z-index:200;
+}
+#intro h2{font-family:'Cinzel',serif;font-size:36px;color:var(--accent);
+  letter-spacing:8px;text-shadow:0 0 40px rgba(212,168,83,0.5)}
+#intro p{color:var(--text2);font-size:15px;font-style:italic;max-width:400px;text-align:center;line-height:1.6}
+#startBtn{
+  background:linear-gradient(135deg,rgba(212,168,83,0.2),rgba(212,168,83,0.06));
+  border:1px solid rgba(212,168,83,0.45);color:var(--accent);
+  font-family:'Cinzel',serif;font-size:15px;letter-spacing:4px;
+  padding:12px 44px;border-radius:6px;cursor:pointer;transition:all 0.2s;margin-top:8px;
+}
+#startBtn:hover{background:rgba(212,168,83,0.22);box-shadow:0 0 30px rgba(212,168,83,0.2);transform:translateY(-1px)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="topbar">
+  <h1>GENESIS</h1>
+  <div class="pill"><span>👥</span><b id="tPop">0</b><span>people</span></div>
+  <div class="pill"><span>🏘️</span><b id="tClan">0</b><span>clans</span></div>
+  <div class="pill"><span>🏠</span><b id="tHouse">0</b><span>shelters</span></div>
+  <div class="pill"><span>🐾</span><b id="tAnimal">0</b><span>animals</span></div>
+  <div class="pill"><span>⚔️</span><b id="tWar">0</b><span>wars</span></div>
+  <div id="yearBadge">YEAR 1</div>
+  <div style="display:flex;gap:4px;margin-left:8px">
+    <button class="ctrl-btn" id="btnPause" onclick="togglePause()">⏸</button>
+    <button class="ctrl-btn on" id="s1" onclick="setSpd(1)">1×</button>
+    <button class="ctrl-btn" id="s3" onclick="setSpd(3)">3×</button>
+    <button class="ctrl-btn" id="s8" onclick="setSpd(8)">8×</button>
+  </div>
+  <button class="ctrl-btn danger" onclick="newWorld()" style="margin-left:4px">↺ NEW</button>
+</div>
+<div id="main">
+  <div id="sidebar">
+    <div class="shead">DIVINE POWERS</div>
+    <button class="tbtn on" id="tool-human" onclick="T('human')"><span class="ticon">🧑</span>Place Human</button>
+    <button class="tbtn" id="tool-animal" onclick="T('animal')"><span class="ticon">🐗</span>Spawn Animal</button>
+    <button class="tbtn" id="tool-food" onclick="T('food')"><span class="ticon">🍎</span>Drop Food</button>
+    <button class="tbtn" id="tool-tree" onclick="T('tree')"><span class="ticon">🌲</span>Grow Tree</button>
+    <button class="tbtn" id="tool-fire" onclick="T('fire')"><span class="ticon">🔥</span>Divine Fire</button>
+    <button class="tbtn" id="tool-rain" onclick="T('rain')"><span class="ticon">🌧</span>Rainfall</button>
+    <button class="tbtn" id="tool-lightning" onclick="T('lightning')"><span class="ticon">⚡</span>Lightning</button>
+    <button class="tbtn" id="tool-plague" onclick="T('plague')"><span class="ticon">☠️</span>Plague</button>
+    <button class="tbtn" id="tool-smite" onclick="T('smite')"><span class="ticon">💀</span>Smite</button>
+    <div class="shead">TERRAFORM</div>
+    <button class="tbtn" id="tool-land" onclick="T('land')"><span class="ticon">🟫</span>Raise Land</button>
+    <button class="tbtn" id="tool-water" onclick="T('water')"><span class="ticon">💧</span>Make Water</button>
+    <button class="tbtn" id="tool-mountain" onclick="T('mountain')"><span class="ticon">⛰</span>Mountain</button>
+    <button class="tbtn" id="tool-desert" onclick="T('desert')"><span class="ticon">🏜</span>Desert</button>
+    <div class="shead">BLESS / CURSE</div>
+    <button class="tbtn" id="tool-gold" onclick="T('gold')"><span class="ticon">💰</span>Gift Gold</button>
+    <button class="tbtn" id="tool-peace" onclick="T('peace')"><span class="ticon">☮️</span>Peace</button>
+    <button class="tbtn" id="tool-war" onclick="T('war')"><span class="ticon">⚔️</span>Declare War</button>
+  </div>
+
+  <div id="cWrap">
+    <canvas id="gc"></canvas>
+    <div id="zoomInfo">ZOOM 1×</div>
+    <div id="clanLegend">
+      <div class="cl-title">CLANS</div>
+      <div id="clanList"></div>
+    </div>
+    <div id="intro">
+      <h2>GENESIS</h2>
+      <p>A living world awaits your touch. Place humans and watch civilization emerge — clans, kings, wars, trade and empires will rise and fall on their own.</p>
+      <button id="startBtn" onclick="startGame()">BEGIN CREATION</button>
+    </div>
+  </div>
+
+  <div id="rpanel">
+    <div class="rtitle">WORLD RECORDS</div>
+    <div class="era-box">
+      <div class="era-name" id="eraName">Primordial</div>
+      <div class="era-sub" id="eraSub">Before life stirred...</div>
+    </div>
+    <div class="srow"><span class="lbl">Year</span><span class="val" id="sYear">1</span></div>
+    <div class="srow"><span class="lbl">Population</span><span class="val" id="sPop">0</span></div>
+    <div class="srow"><span class="lbl">Clans</span><span class="val" id="sClans">0</span></div>
+    <div class="srow"><span class="lbl">Kings</span><span class="val" id="sKings">0</span></div>
+    <div class="srow"><span class="lbl">Active Wars</span><span class="val" id="sWars">0</span></div>
+    <div class="srow"><span class="lbl">Births</span><span class="val" id="sBirths">0</span></div>
+    <div class="srow"><span class="lbl">Deaths</span><span class="val" id="sDeaths">0</span></div>
+    <div class="srow"><span class="lbl">Avg Intel</span><span class="val" id="sInt">-</span></div>
+    <div class="srow"><span class="lbl">Avg Strength</span><span class="val" id="sStr">-</span></div>
+    <div class="srow"><span class="lbl">Shelters</span><span class="val" id="sHouses">0</span></div>
+    <div class="srow"><span class="lbl">Animals</span><span class="val" id="sAnim">0</span></div>
+    <div class="srow"><span class="lbl">Resources</span><span class="val" id="sRes">0</span></div>
+    <div class="srow"><span class="lbl">Boats</span><span class="val" id="sBoats">0</span></div>
+    <div style="margin-top:8px">
+      <div class="rtitle">TECHNOLOGIES</div>
+      <div id="techList"></div>
+    </div>
+    <div class="log-section">
+      <div class="log-title">CHRONICLES</div>
+      <div id="logEl"></div>
+    </div>
+  </div>
+</div>
+</div>
+<div id="tip"></div>
+
+<script>
+const gc = document.getElementById('gc');
+const ctx = gc.getContext('2d');
+const wrap = document.getElementById('cWrap');
+
+// ─── WORLD CONFIG ────────────────────────────────────────────────────────────
+const BASE_TILE = 32;
+let COLS = 80, ROWS = 60;
+let zoom = 1.0, camX = 0, camY = 0;
+let paused = false, speed = 1, tick = 0, year = 1;
+let gameRunning = false;
+let births = 0, deaths = 0, activeWars = 0;
+let currentTool = 'human';
+let mdown = false, mpan = false, lastMX = 0, lastMY = 0;
+let animId;
+let plagueActive = false, plaguePos = null;
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+let map = [];
+let entities = [];
+let fires = [];
+let clans = [];
+let wars = [];
+let logs = [];
+let techs = new Set();
+let uid_n = 0;
+function uid(){ return ++uid_n; }
+
+const TECH_DEFS = [
+  {id:'fire',name:'🔥 Fire',req:15,effect:'Humans can make fires for warmth'},
+  {id:'tools',name:'🪨 Stone Tools',req:40,effect:'Better hunting'},
+  {id:'clothes',name:'🧥 Clothing',req:60,effect:'Survive cold regions'},
+  {id:'language',name:'💬 Language',req:80,effect:'Clans form faster'},
+  {id:'shelter',name:'🏠 Shelter',req:100,effect:'Humans build homes'},
+  {id:'hunting',name:'🏹 Hunting',req:120,effect:'Weapons crafted'},
+  {id:'farming',name:'🌾 Farming',req:200,effect:'Grow food near homes'},
+  {id:'pottery',name:'🏺 Pottery',req:280,effect:'Store resources'},
+  {id:'sailing',name:'⛵ Sailing',req:350,effect:'Build and use boats'},
+  {id:'metallurgy',name:'⚒️ Metal',req:500,effect:'Iron weapons & armor'},
+  {id:'trade',name:'🤝 Trade',req:400,effect:'Clans trade resources'},
+  {id:'writing',name:'📜 Writing',req:600,effect:'Knowledge preserved'},
+  {id:'medicine',name:'💊 Medicine',req:450,effect:'Longer lifespan'},
+  {id:'siege',name:'🗿 Siege Engines',req:800,effect:'Attack fortifications'},
+];
+
+const ERAS = [
+  {name:'Primordial',sub:'Before life stirred...',min:0},
+  {name:'Stone Age',sub:'The first spark of humanity',min:1},
+  {name:'Tribal Age',sub:'Clans gather and grow',min:80},
+  {name:'Bronze Age',sub:'Metal shapes civilization',min:250},
+  {name:'Iron Age',sub:'Empires rise and fall',min:500},
+  {name:'Classical Age',sub:'Cities and kings reign',min:900},
+  {name:'Medieval Age',sub:'Kingdoms wage great wars',min:1500},
+];
+
+// Tile types
+const T = {DEEP:0,WATER:1,SAND:2,GRASS:3,FOREST:4,HILLS:5,MOUNTAIN:6,SNOW:7,DESERT:8};
+
+// Beautiful tile colors - WorldBox inspired
+const TILE_BASE = [
+  '#1a3a5e','#2060a0','#c8b96a','#5a9442',
+  '#3a7030','#7a7060','#909090','#dce8f0','#d4b870'
+];
+const TILE_SHADE = [
+  '#152d4a','#1a4e7a','#b8a858','#4a8035',
+  '#2d5a26','#6a6050','#787878','#c8d8e0','#c0a060'
+];
+
+// Animal emoji & config
+const ANIMAL_TYPES = [
+  {t:'deer',e:'🦌',spd:0.55,str:2,herb:true,maxAge:15,food:35},
+  {t:'rabbit',e:'🐇',spd:0.65,str:1,herb:true,maxAge:8,food:20},
+  {t:'boar',e:'🐗',spd:0.45,str:5,herb:true,maxAge:12,food:40},
+  {t:'wolf',e:'🐺',spd:0.6,str:8,herb:false,maxAge:14,food:0},
+  {t:'bear',e:'🐻',spd:0.35,str:14,herb:false,maxAge:20,food:0},
+  {t:'sheep',e:'🐑',spd:0.4,str:1,herb:true,maxAge:10,food:30},
+];
+
+// Clan name parts
+const CLAN_PREFIXES = ['Iron','Storm','River','Blood','Shadow','Gold','Stone','Fire','Moon','Sun','Wolf','Bear','Eagle','Thunder','Dark','Bright','Ancient'];
+const CLAN_SUFFIXES = ['Fang','Claw','Heart','Shield','Axe','Blade','Bone','Horn','Spear','Crown','Peak','Vale','Shore','Wood','Dale'];
+function randClanName(){ return CLAN_PREFIXES[Math.random()*CLAN_PREFIXES.length|0]+' '+CLAN_SUFFIXES[Math.random()*CLAN_SUFFIXES.length|0]; }
+
+// Color palette for clans
+const CLAN_COLORS = [
+  '#e05050','#5080e0','#50c050','#e0a030','#c050c0','#50c8c8',
+  '#e07040','#8050e0','#60a870','#c0c040','#e04080','#40a0c0',
+];
+
+// ─── NOISE ────────────────────────────────────────────────────────────────────
+function nz(x,y,s){
+  let n=Math.sin(x*127.1+y*311.7+s*74.3)*43758.5453;
+  return n-Math.floor(n);
+}
+function octNoise(x,y,s){
+  let v=0,a=1,f=1,mx=0;
+  for(let i=0;i<7;i++){
+    v+=nz(x*f*0.07,y*f*0.07,s+i*1000)*a;
+    mx+=a;a*=0.52;f*=2.07;
+  }
+  return v/mx;
+}
+
+// ─── MAP GENERATION ──────────────────────────────────────────────────────────
+function generateMap(){
+  let s=Math.random()*99999|0;
+  map=[];
+  for(let y=0;y<ROWS;y++){
+    map[y]=[];
+    for(let x=0;x<COLS;x++){
+      let h=octNoise(x,y,s);
+      let m=octNoise(x+500,y+500,s+77);
+      let t=octNoise(x+1000,y+1000,s+133);
+      let type;
+      if(h<0.28) type=T.DEEP;
+      else if(h<0.37) type=T.WATER;
+      else if(h<0.42) type=T.SAND;
+      else if(h<0.58) type=(m>0.58?T.FOREST:T.GRASS);
+      else if(h<0.70) type=(t>0.6?T.FOREST:T.HILLS);
+      else if(h<0.82) type=T.MOUNTAIN;
+      else type=T.SNOW;
+      // Desert patches in hot dry areas
+      if(type===T.GRASS && m<0.3 && x>COLS*0.3) type=T.DESERT;
+      map[y][x]={type,h,moisture:m,resources:Math.random()<0.08?Math.random()*30+10|0:0,iron:Math.random()<0.03,plague:false};
+    }
+  }
+}
+
+function spawnWorldLife(){
+  // Trees on forests
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    if(map[y][x].type===T.FOREST && Math.random()<0.4)
+      mkTree(x,y);
+  }
+  // Animals
+  let atypes=[0,1,2,3,4,5];
+  for(let i=0;i<80;i++){
+    let at=ANIMAL_TYPES[atypes[Math.random()*atypes.length|0]];
+    let p=rndLand([T.GRASS,T.FOREST,T.HILLS]);
+    if(p) mkAnimal(p.x,p.y,at);
+  }
+  // Scattered food
+  for(let i=0;i<60;i++){
+    let p=rndLand([T.GRASS,T.FOREST,T.SAND,T.DESERT]);
+    if(p) mkFood(p.x,p.y,20+Math.random()*20|0);
+  }
+}
+
+// ─── ENTITY FACTORIES ────────────────────────────────────────────────────────
+function mkHuman(x,y,p1,p2){
+  let gen=0,str=4+Math.random()*3,intel=4+Math.random()*3,spd=0.4;
+  if(p1&&p2){
+    gen=Math.max(p1.gen||0,p2.gen||0)+1;
+    str=clamp(avgMut(p1.str,p2.str,1.5),1,25);
+    intel=clamp(avgMut(p1.intel,p2.intel,1.5),1,25);
+    spd=clamp(avgMut(p1.spd,p2.spd,0.03),0.25,0.8);
+  }
+  let skin=['#f5d0a0','#e8b880','#d4956a','#c07040','#8a5030'][Math.random()*5|0];
+  let h={
+    id:uid(),type:'human',x,y,dx:0,dy:0,
+    gen,str,intel,spd,
+    health:100,maxHealth:100+intel*3,
+    hunger:80,maxAge:50+intel*2+Math.random()*20|0,age:0,
+    gender:Math.random()<0.5?'M':'F',
+    mateCD:0,actionCD:0,buildCD:0,
+    state:'wander',target:null,
+    clanId:null,isKing:false,
+    skin,
+    weapon:null,armor:null,clothes:false,
+    resources:0,gold:0,
+    boat:null,onBoat:false,
+    buildProgress:0,buildTarget:null,
+    farmCD:0,
+  };
+  return h;
+}
+
+function mkAnimal(x,y,cfg){
+  return {
+    id:uid(),type:'animal',x,y,dx:0,dy:0,
+    cfg,health:50+cfg.str*5,hunger:80,
+    age:0,maxAge:cfg.maxAge,
+    gender:Math.random()<0.5?'M':'F',
+    mateCD:0,state:'wander',target:null,
+  };
+}
+
+function mkTree(x,y){
+  return entities.push({id:uid(),type:'tree',x,y,age:Math.random()*80|0,fruited:0});
+}
+
+function mkFood(x,y,n){
+  entities.push({id:uid(),type:'food',x,y,nutrition:n||25,age:0});
+}
+
+function mkHouse(x,y,ownerId,clanId){
+  let h={id:uid(),type:'house',x,y,age:0,ownerId,clanId,hp:100};
+  entities.push(h);
+  return h;
+}
+
+function mkBoat(x,y,ownerId){
+  let b={id:uid(),type:'boat',x,y,ownerId,passengers:[],age:0};
+  entities.push(b);
+  return b;
+}
+
+function mkResource(x,y,kind,amount){
+  entities.push({id:uid(),type:'resource',x,y,kind,amount,age:0});
+}
+
+function mkClan(founder){
+  let c={
+    id:uid(),
+    name:randClanName(),
+    color:CLAN_COLORS[clans.length%CLAN_COLORS.length],
+    kingId:founder.id,
+    members:[founder.id],
+    gold:0,resources:0,
+    age:0,
+    territory:[],
+    atWarWith:[],
+    peaceCD:0,
+  };
+  clans.push(c);
+  founder.clanId=c.id;
+  founder.isKing=true;
+  log(`Year ${year}: ⚑ ${c.name} clan founded by a great leader!`,'hi');
+  return c;
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function avgMut(a,b,spread){return (a+b)/2+(Math.random()-0.5)*spread*2}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function rndLand(types){
+  for(let i=0;i<800;i++){
+    let x=Math.random()*COLS|0,y=Math.random()*ROWS|0;
+    if(types.includes(map[y][x].type)) return {x,y};
+  }
+  return null;
+}
+function walkable(x,y){
+  if(x<0||y<0||x>=COLS||y>=ROWS) return false;
+  let t=map[y|0][x|0].type;
+  return t!==T.DEEP&&t!==T.MOUNTAIN&&t!==T.SNOW;
+}
+function swimmable(x,y){
+  if(x<0||y<0||x>=COLS||y>=ROWS) return false;
+  return true;
+}
+function rm(id){
+  let i=entities.findIndex(e=>e.id===id);
+  if(i>=0) entities.splice(i,1);
+}
+function log(msg,cls){
+  logs.unshift({msg,cls:cls||''});
+  if(logs.length>60) logs.pop();
+  let el=document.getElementById('logEl');
+  el.innerHTML=logs.slice(0,25).map(l=>`<div class="loge ${l.cls}">${l.msg}</div>`).join('');
+}
+function nearestOfType(e,type,range,filter){
+  let best=null,bd=range||20;
+  for(let en of entities){
+    if(en.id===e.id||en.type!==type) continue;
+    if(filter&&!filter(en)) continue;
+    let d=dist(e,en);
+    if(d<bd){bd=d;best=en;}
+  }
+  return best;
+}
+function nearestHuman(e,range,filter){
+  let best=null,bd=range||20;
+  for(let en of entities){
+    if(en.id===e.id||en.type!=='human') continue;
+    if(filter&&!filter(en)) continue;
+    let d=dist(e,en);
+    if(d<bd){bd=d;best=en;}
+  }
+  return best;
+}
+function moveTo(e,tx,ty,spd){
+  let dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);
+  if(d<0.4) return true;
+  let s=spd||e.spd||0.3;
+  let nx=e.x+dx/d*s,ny=e.y+dy/d*s;
+  let inx=Math.round(nx),iny=Math.round(ny);
+  if(walkable(inx,iny)){e.x=nx;e.y=ny;e.dx=dx/d*s;e.dy=dy/d*s}
+  else{e.dx=(Math.random()-0.5)*s;e.dy=(Math.random()-0.5)*s}
+  return false;
+}
+function wander(e){
+  if(Math.random()<0.04){
+    let spd=e.spd||0.3;
+    e.dx=(Math.random()-0.5)*spd*2;
+    e.dy=(Math.random()-0.5)*spd*2;
+  }
+  let nx=e.x+e.dx,ny=e.y+e.dy;
+  if(!walkable(Math.round(nx),Math.round(ny))){
+    e.dx=(Math.random()-0.5)*(e.spd||0.3)*2;
+    e.dy=(Math.random()-0.5)*(e.spd||0.3)*2;
+    return;
+  }
+  e.x=clamp(nx,0,COLS-1);
+  e.y=clamp(ny,0,ROWS-1);
+}
+function getClan(id){return clans.find(c=>c.id===id)}
+function isAtWar(c1id,c2id){
+  return wars.some(w=>(w.a===c1id&&w.b===c2id)||(w.a===c2id&&w.b===c1id));
+}
+
+// ─── HUMAN AI ────────────────────────────────────────────────────────────────
+function updateHuman(h){
+  h.age+=1/365;
+  h.hunger-=0.07+(h.age*0.0005);
+  if(h.hunger<0) h.hunger=0;
+  if(h.hunger<15) h.health-=0.4;
+  if(h.health<=0||h.age>=h.maxAge){
+    dieHuman(h);return;
+  }
+  if(h.mateCD>0) h.mateCD--;
+  if(h.actionCD>0) h.actionCD--;
+  if(h.buildCD>0) h.buildCD--;
+  if(h.farmCD>0) h.farmCD--;
+
+  // Plague
+  if(map[h.y|0]&&map[h.y|0][h.x|0]&&map[h.y|0][h.x|0].plague){
+    h.health-=0.6;
+  }
+
+  // Clan auto-form when enough intelligent humans gather
+  if(!h.clanId && h.intel>8 && techs.has('language') && Math.random()<0.0002){
+    let nearby=entities.filter(e=>e.type==='human'&&e.id!==h.id&&!e.clanId&&dist(h,e)<8);
+    if(nearby.length>=3){
+      let c=mkClan(h);
+      nearby.slice(0,5).forEach(m=>{m.clanId=c.id;c.members.push(m.id)});
+    }
+  }
+
+  // Join nearby clan
+  if(!h.clanId&&Math.random()<0.001){
+    let clanMate=nearestHuman(h,6,e=>e.clanId);
+    if(clanMate){
+      let c=getClan(clanMate.clanId);
+      if(c){h.clanId=c.id;c.members.push(h.id)}
+    }
+  }
+
+  // King emerges if clan king died
+  if(h.clanId&&!h.isKing){
+    let c=getClan(h.clanId);
+    if(c&&c.kingId){
+      let king=entities.find(e=>e.id===c.kingId);
+      if(!king){
+        // New election: most intel/str member
+        let members=entities.filter(e=>e.type==='human'&&e.clanId===h.clanId);
+        if(members.length>0){
+          let newKing=members.reduce((best,m)=>((m.intel+m.str)>(best.intel+best.str)?m:best),members[0]);
+          newKing.isKing=true;c.kingId=newKing.id;
+          log(`Year ${year}: 👑 ${c.name} has a new king!`,'hi');
+        }
+      }
+    }
+  }
+
+  // Clothes unlocked
+  if(techs.has('clothes')&&!h.clothes) h.clothes=true;
+
+  // Weapon
+  if(techs.has('hunting')&&!h.weapon&&h.resources>=5&&Math.random()<0.01){
+    h.weapon='spear';h.resources-=5;
+  }
+  if(techs.has('metallurgy')&&h.weapon==='spear'&&Math.random()<0.005){
+    h.weapon='sword';
+  }
+
+  // DECIDE STATE
+  if(h.hunger<35) h.state='feed';
+  else if(h.clanId&&isAtWarState(h)&&h.weapon) h.state='war';
+  else if(!h.clanId&&h.intel>10&&h.age>15&&Math.random()<0.0005) h.state='found_clan';
+  else if(techs.has('shelter')&&shouldBuild(h)&&h.buildCD<=0) h.state='build';
+  else if(techs.has('farming')&&h.farmCD<=0&&nearHouse(h)) h.state='farm';
+  else if(h.mateCD<=0&&h.age>14&&h.hunger>50&&Math.random()<0.003) h.state='mate';
+  else if(h.clanId&&techs.has('trade')&&Math.random()<0.0005) h.state='trade';
+  else h.state='wander';
+
+  // ACT
+  if(h.state==='feed') doFeed(h);
+  else if(h.state==='war') doWar(h);
+  else if(h.state==='build') doBuild(h);
+  else if(h.state==='farm') doFarm(h);
+  else if(h.state==='mate') doMate(h);
+  else if(h.state==='trade') doTrade(h);
+  else if(h.state==='found_clan'){mkClan(h);h.state='wander';}
+  else wander(h);
+
+  // Gather resources passively
+  if(Math.random()<0.005){
+    let tx=h.x|0,ty=h.y|0;
+    if(map[ty]&&map[ty][tx]&&map[ty][tx].resources>0){
+      let take=Math.min(5,map[ty][tx].resources);
+      map[ty][tx].resources-=take;
+      h.resources+=take;
+      let c=getClan(h.clanId);
+      if(c){c.resources+=take/2|0}
+    }
+    if(map[ty]&&map[ty][tx]&&map[ty][tx].iron&&techs.has('metallurgy')){
+      h.gold+=2;
+      let c=getClan(h.clanId);
+      if(c) c.gold+=1;
+    }
+  }
+
+  // Wolves/bears attack
+  let predators=entities.filter(e=>e.type==='animal'&&(e.cfg.t==='wolf'||e.cfg.t==='bear')&&dist(h,e)<2);
+  predators.forEach(p=>{
+    let dmg=p.cfg.str-(h.armor?5:0);
+    h.health-=dmg*0.5;
+    if(h.weapon){p.health-=h.str*2;if(p.health<=0){rm(p.id);h.hunger=Math.min(100,h.hunger+p.cfg.food||30)}}
+  });
+
+  // Heal near fire
+  fires.forEach(f=>{if(dist(h,f)<4) h.health=Math.min(h.maxHealth,h.health+0.05)});
+
+  // Collect nearby food
+  let nearFood=nearestOfType(h,'food',2);
+  if(nearFood){h.hunger=Math.min(100,h.hunger+nearFood.nutrition);rm(nearFood.id)}
+}
+
+function isAtWarState(h){
+  let c=getClan(h.clanId);
+  return c&&c.atWarWith.length>0;
+}
+
+function shouldBuild(h){
+  if(!h.clanId) return false;
+  let near=entities.filter(e=>e.type==='house'&&e.clanId===h.clanId&&dist(h,e)<5);
+  return near.length<3;
+}
+
+function nearHouse(h){
+  return entities.some(e=>e.type==='house'&&e.ownerId===h.id&&dist(h,e)<3);
+}
+
+function doFeed(h){
+  let food=nearestOfType(h,'food',25);
+  if(food){
+    if(moveTo(h,food.x,food.y,h.spd)){
+      h.hunger=Math.min(100,h.hunger+food.nutrition);
+      rm(food.id);h.state='wander';
+    }
+    return;
+  }
+  let tree=nearestOfType(h,'tree',15);
+  if(tree){
+    if(moveTo(h,tree.x,tree.y,h.spd)){
+      h.hunger=Math.min(100,h.hunger+8);
+      h.state='wander';
+    }
+    return;
+  }
+  // Hunt animal
+  let prey=nearestOfType(h,'animal',12,e=>e.cfg.herb);
+  if(prey){
+    if(moveTo(h,prey.x,prey.y,h.spd)){
+      let dmg=h.str*(h.weapon?2:1);
+      prey.health-=dmg;
+      if(prey.health<=0){h.hunger=Math.min(100,h.hunger+prey.cfg.food);rm(prey.id);h.state='wander'}
+    }
+    return;
+  }
+  wander(h);
+}
+
+function doWar(h){
+  let c=getClan(h.clanId);
+  if(!c||c.atWarWith.length===0){h.state='wander';return}
+  let enemyClanId=c.atWarWith[0];
+  let enemy=nearestHuman(h,30,e=>e.clanId===enemyClanId);
+  if(!enemy){wander(h);return}
+  if(moveTo(h,enemy.x,enemy.y,h.spd+0.1)){
+    let myDmg=h.str*(h.weapon==='sword'?3:h.weapon==='spear'?2:1)*(h.armor?1.2:1);
+    let enDmg=enemy.str*(enemy.weapon==='sword'?3:enemy.weapon==='spear'?2:1);
+    enemy.health-=myDmg;
+    h.health-=enDmg*0.5;
+    if(enemy.health<=0){
+      dieHuman(enemy);
+      // Loot
+      h.resources+=enemy.resources;h.gold+=enemy.gold;
+      enemy.resources=0;enemy.gold=0;
+      // Capture territory by destroying houses
+      let eHouses=entities.filter(e=>e.type==='house'&&e.clanId===enemyClanId&&dist(h,e)<4);
+      eHouses.forEach(eh=>{eh.clanId=h.clanId;eh.ownerId=h.id;log(`Year ${year}: ⚔️ ${c.name} captured a settlement!`,'war')});
+    }
+  }
+}
+
+function doBuild(h){
+  // Find spot
+  let bx=h.x+(Math.random()-0.5)*4|0,by=h.y+(Math.random()-0.5)*4|0;
+  bx=clamp(bx,0,COLS-1);by=clamp(by,0,ROWS-1);
+  if(!walkable(bx,by)){h.state='wander';return}
+  // No house too close
+  let clash=entities.find(e=>e.type==='house'&&dist({x:bx,y:by},e)<2);
+  if(clash){h.state='wander';return}
+  // Increment build progress
+  h.buildProgress=(h.buildProgress||0)+h.intel*0.02;
+  if(h.buildProgress>=1){
+    mkHouse(bx,by,h.id,h.clanId);
+    h.buildProgress=0;
+    h.buildCD=400+Math.random()*200|0;
+    let c=getClan(h.clanId);
+    if(Math.random()<0.4) log(`Year ${year}: 🏠 A shelter built by ${c?c.name:'wanderer'}.`,'good');
+    h.state='wander';
+  } else {
+    moveTo(h,bx,by,h.spd*0.5);
+  }
+}
+
+function doFarm(h){
+  let house=entities.find(e=>e.type==='house'&&e.ownerId===h.id);
+  if(!house){h.state='wander';return}
+  if(moveTo(h,house.x,house.y,h.spd)){
+    h.farmCD=200;
+    h.hunger=Math.min(100,h.hunger+15);
+    let c=getClan(h.clanId);
+    if(c){c.resources+=3}
+  }
+}
+
+function doMate(h){
+  let partner=nearestHuman(h,15,p=>
+    p.gender!==h.gender&&p.mateCD<=0&&p.hunger>45&&p.age>14&&
+    (p.clanId===h.clanId||!p.clanId||!h.clanId)
+  );
+  if(!partner){h.state='wander';return}
+  if(moveTo(h,partner.x,partner.y,h.spd)){
+    if(dist(h,partner)<1.5&&h.gender==='F'){
+      h.mateCD=220;partner.mateCD=220;
+      let cx=(h.x+partner.x)/2,cy=(h.y+partner.y)/2;
+      if(walkable(cx|0,cy|0)){
+        let child=mkHuman(cx,cy,h,partner);
+        if(h.clanId){child.clanId=h.clanId;let c=getClan(h.clanId);if(c)c.members.push(child.id)}
+        entities.push(child);
+        births++;
+        if(Math.random()<0.3) log(`Year ${year}: 👶 New child born! Gen ${child.gen}.`);
+      }
+    }
+  }
+}
+
+function doTrade(h){
+  let c=getClan(h.clanId);
+  if(!c){h.state='wander';return}
+  // Find another clan trader
+  let other=nearestHuman(h,20,p=>p.clanId&&p.clanId!==h.clanId&&!isAtWar(h.clanId,p.clanId)&&p.resources>5);
+  if(!other){h.state='wander';return}
+  if(moveTo(h,other.x,other.y,h.spd)){
+    let give=Math.min(h.resources,5);
+    let take=Math.min(other.resources,5);
+    h.resources+=take-give;
+    other.resources+=give-take;
+    h.gold+=2;other.gold+=2;
+    if(Math.random()<0.2) log(`Year ${year}: 🤝 Trade between ${c.name} and ${getClan(other.clanId)?.name||'strangers'}!`,'good');
+    h.state='wander';
+  }
+}
+
+function dieHuman(h){
+  rm(h.id);deaths++;
+  // Update clan
+  let c=getClan(h.clanId);
+  if(c){
+    c.members=c.members.filter(id=>id!==h.id);
+    if(c.members.length===0){
+      clans=clans.filter(cl=>cl.id!==h.clanId);
+      wars=wars.filter(w=>w.a!==h.clanId&&w.b!==h.clanId);
+      log(`Year ${year}: ⚑ The ${c.name} clan has perished.`,'war');
+    }
+  }
+  if(Math.random()<0.15) log(`Year ${year}: 💀 A human fell, aged ${h.age|0}.`);
+}
+
+// ─── ANIMAL AI ───────────────────────────────────────────────────────────────
+function updateAnimal(a){
+  a.age+=1/365;
+  a.hunger-=0.05;
+  if(a.hunger<0) a.hunger=0;
+  if(a.hunger<10) a.health-=0.3;
+  if(a.health<=0||a.age>=a.maxAge){
+    if(a.cfg.food>0) mkFood(a.x,a.y,a.cfg.food);
+    rm(a.id);return;
+  }
+  if(a.mateCD>0) a.mateCD--;
+
+  if(a.hunger<35){
+    if(a.cfg.herb){
+      let f=nearestOfType(a,'food',15);
+      let t=nearestOfType(a,'tree',12);
+      let tgt=f||t;
+      if(tgt){if(moveTo(a,tgt.x,tgt.y,a.cfg.spd)){a.hunger=Math.min(100,a.hunger+15);if(f)rm(f.id);}}
+      else wander(a);
+    } else {
+      // Predator
+      let prey=nearestOfType(a,'animal',14,p=>p.cfg.herb&&p.id!==a.id);
+      if(!prey) prey=null;
+      if(prey){
+        if(moveTo(a,prey.x,prey.y,a.cfg.spd+0.1)){
+          prey.health-=a.cfg.str*2;
+          if(prey.health<=0){a.hunger=Math.min(100,a.hunger+40);rm(prey.id)}
+        }
+      } else wander(a);
+    }
+  } else if(a.hunger>60&&a.mateCD<=0&&a.age>2){
+    let partner=nearestOfType(a,'animal',12,p=>p.cfg.t===a.cfg.t&&p.gender!==a.gender&&p.mateCD<=0);
+    if(partner){
+      if(moveTo(a,partner.x,partner.y,a.cfg.spd)){
+        if(a.gender==='F'){
+          a.mateCD=250;partner.mateCD=250;
+          let child=mkAnimal(a.x,a.y,a.cfg);
+          entities.push(child);
+        }
+      }
+    } else wander(a);
+  } else wander(a);
+
+  // Plague spread
+  if(map[a.y|0]&&map[a.y|0][a.x|0]&&map[a.y|0][a.x|0].plague) a.health-=0.4;
+}
+
+// ─── CLAN / WAR LOGIC ────────────────────────────────────────────────────────
+function updateClans(){
+  for(let c of clans){
+    c.age++;
+    c.members=c.members.filter(id=>entities.find(e=>e.id===id));
+    if(c.peaceCD>0) c.peaceCD--;
+
+    // War declaration
+    if(c.members.length>8&&c.atWarWith.length===0&&Math.random()<0.0003){
+      let enemies=clans.filter(cl=>cl.id!==c.id&&cl.members.length>4);
+      if(enemies.length>0){
+        let enemy=enemies[Math.random()*enemies.length|0];
+        if(!isAtWar(c.id,enemy.id)){
+          c.atWarWith.push(enemy.id);
+          enemy.atWarWith.push(c.id);
+          wars.push({id:uid(),a:c.id,b:enemy.id,age:0});
+          log(`Year ${year}: ⚔️ WAR declared! ${c.name} vs ${enemy.name}!`,'war');
+          activeWars++;
+        }
+      }
+    }
+
+    // Peace
+    if(c.atWarWith.length>0&&c.peaceCD<=0){
+      for(let wid of [...c.atWarWith]){
+        let enemy=getClan(wid);
+        if(!enemy||enemy.members.length<2||c.members.length<2){
+          endWar(c.id,wid);continue;
+        }
+        if(Math.random()<0.00015){
+          endWar(c.id,wid);
+          log(`Year ${year}: ☮️ Peace between ${c.name} and ${enemy.name}.`,'good');
+        }
+      }
+    }
+
+    // Colonization: king leads group to found new settlement
+    if(c.members.length>15&&Math.random()<0.0001&&techs.has('sailing')){
+      log(`Year ${year}: ⛵ ${c.name} launches a colonization voyage!`,'hi');
+    }
+  }
+
+  // Update war list
+  wars=wars.filter(w=>{
+    let a=getClan(w.a),b=getClan(w.b);
+    return a&&b&&a.atWarWith.includes(w.b);
+  });
+  activeWars=wars.length;
+}
+
+function endWar(aid,bid){
+  let a=getClan(aid),b=getClan(bid);
+  if(a) a.atWarWith=a.atWarWith.filter(id=>id!==bid);
+  if(b) b.atWarWith=b.atWarWith.filter(id=>id!==aid);
+  if(a) a.peaceCD=500;
+  if(b) b.peaceCD=500;
+  wars=wars.filter(w=>!((w.a===aid&&w.b===bid)||(w.a===bid&&w.b===aid)));
+}
+
+// ─── TECH UNLOCKS ────────────────────────────────────────────────────────────
+function checkTechs(){
+  let humans=entities.filter(e=>e.type==='human');
+  let n=humans.length;
+  let avgInt=n>0?humans.reduce((s,h)=>s+h.intel,0)/n:0;
+  let maxInt=n>0?Math.max(...humans.map(h=>h.intel)):0;
+  let score=n*2+avgInt*3+maxInt*4+year*0.3+clans.length*10;
+  for(let td of TECH_DEFS){
+    if(!techs.has(td.id)&&score>=td.req){
+      techs.add(td.id);
+      log(`Year ${year}: 🔬 DISCOVERY — ${td.name}!`,'hi');
+    }
+  }
+}
+
+// ─── FIRE ────────────────────────────────────────────────────────────────────
+function updateFires(){
+  fires=fires.filter(f=>{
+    f.life--;f.r=Math.max(0.4,f.r*0.9999);
+    if(f.life<=0) return false;
+    // Spread
+    if(Math.random()<0.0008){
+      let nx=f.x+(Math.random()-0.5)*2|0,ny=f.y+(Math.random()-0.5)*2|0;
+      nx=clamp(nx,0,COLS-1);ny=clamp(ny,0,ROWS-1);
+      if(map[ny]&&map[ny][nx]&&(map[ny][nx].type===T.FOREST||map[ny][nx].type===T.GRASS)){
+        map[ny][nx].type=T.GRASS;
+        fires.push({x:nx,y:ny,life:300+Math.random()*300|0,r:1});
+      }
+    }
+    return true;
+  });
+}
+
+// ─── PLAGUE ──────────────────────────────────────────────────────────────────
+function updatePlague(){
+  if(!plagueActive||!plaguePos) return;
+  let px=plaguePos.x,py=plaguePos.y;
+  for(let r=-2;r<=2;r++) for(let c=-2;c<=2;c++){
+    let nx=px+c,ny=py+r;
+    if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS){
+      if(Math.random()<0.001) map[ny][nx].plague=true;
+    }
+  }
+  if(Math.random()<0.0005) plagueActive=false;
+}
+
+// ─── TREES / RESOURCES ───────────────────────────────────────────────────────
+function updatePassive(){
+  // Regrow food
+  if(Math.random()<0.008){
+    let p=rndLand([T.GRASS,T.FOREST,T.SAND]);
+    if(p) mkFood(p.x,p.y,15+Math.random()*15|0);
+  }
+  // Tree spread
+  if(Math.random()<0.003){
+    let trees=entities.filter(e=>e.type==='tree');
+    if(trees.length>0&&trees.length<800){
+      let t=trees[Math.random()*trees.length|0];
+      let nx=(t.x+(Math.random()-0.5)*3)|0,ny=(t.y+(Math.random()-0.5)*3)|0;
+      nx=clamp(nx,0,COLS-1);ny=clamp(ny,0,ROWS-1);
+      if(map[ny][nx].type===T.GRASS||map[ny][nx].type===T.FOREST){
+        map[ny][nx].type=T.FOREST;
+        entities.push({id:uid(),type:'tree',x:nx,y:ny,age:0,fruited:0});
+      }
+    }
+  }
+  // Boats: humans with sailing can cross water
+  if(techs.has('sailing')&&Math.random()<0.0002){
+    let h=entities.find(e=>e.type==='human'&&e.clanId&&!e.boat);
+    if(h){
+      let wx=h.x|0,wy=h.y|0;
+      if(map[wy]&&map[wy][wx]&&(map[wy][wx].type===T.WATER||map[wy][wx].type===T.SAND)){
+        mkBoat(h.x,h.y,h.id);
+        log(`Year ${year}: ⛵ ${getClan(h.clanId)?.name||'wanderer'} built a boat!`,'good');
+      }
+    }
+  }
+}
+
+// ─── MAIN TICK ───────────────────────────────────────────────────────────────
+function gameTick(){
+  if(paused||!gameRunning) return;
+  for(let s=0;s<speed;s++){
+    tick++;
+    let tpd=20;
+    if(tick%tpd===0){
+      for(let i=entities.length-1;i>=0;i--){
+        let e=entities[i];
+        if(e.type==='human') updateHuman(e);
+        else if(e.type==='animal') updateAnimal(e);
+        else if(e.type==='food'){e.age++;if(e.age>1200)rm(e.id)}
+        else if(e.type==='tree'){e.age++;if(e.age>600&&Math.random()<0.0001)rm(e.id)}
+        else if(e.type==='house'){e.age++;if(e.age>8000&&Math.random()<0.0001)rm(e.id)}
+        else if(e.type==='boat'){e.age++;if(e.age>3000)rm(e.id)}
+      }
+      updateFires();
+      updatePlague();
+    }
+    if(tick%(tpd*365)===0){
+      year++;
+      updatePassive();
+      if(year%5===0) checkTechs();
+      if(year%10===0) updateClans();
+    }
+  }
+  updateStats();
+  render();
+  animId=requestAnimationFrame(gameTick);
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+let offscreen=null,offCtx=null;
+function rebuildOffscreen(){
+  offscreen=new OffscreenCanvas(COLS*BASE_TILE,ROWS*BASE_TILE);
+  offCtx=offscreen.getContext('2d');
+}
+
+function renderTile(x,y){
+  if(!offCtx) return;
+  let tile=map[y][x];
+  let col=TILE_BASE[tile.type];
+  offCtx.fillStyle=col;
+  offCtx.fillRect(x*BASE_TILE,y*BASE_TILE,BASE_TILE,BASE_TILE);
+  // Subtle texture
+  let shade=TILE_SHADE[tile.type];
+  offCtx.fillStyle=shade;
+  offCtx.fillRect(x*BASE_TILE+BASE_TILE*0.6,y*BASE_TILE+BASE_TILE*0.6,BASE_TILE*0.4,BASE_TILE*0.4);
+  // Water shimmer line
+  if(tile.type===T.WATER||tile.type===T.DEEP){
+    offCtx.fillStyle='rgba(255,255,255,0.07)';
+    offCtx.fillRect(x*BASE_TILE+2,y*BASE_TILE+BASE_TILE/2,BASE_TILE-4,2);
+  }
+  // Mountain peak
+  if(tile.type===T.MOUNTAIN||tile.type===T.SNOW){
+    offCtx.fillStyle='rgba(255,255,255,0.13)';
+    offCtx.beginPath();
+    offCtx.moveTo(x*BASE_TILE+BASE_TILE/2,y*BASE_TILE+3);
+    offCtx.lineTo(x*BASE_TILE+BASE_TILE-2,y*BASE_TILE+BASE_TILE-2);
+    offCtx.lineTo(x*BASE_TILE+2,y*BASE_TILE+BASE_TILE-2);
+    offCtx.closePath();offCtx.fill();
+  }
+  // Hills dots
+  if(tile.type===T.HILLS){
+    offCtx.fillStyle='rgba(0,0,0,0.1)';
+    offCtx.beginPath();offCtx.arc(x*BASE_TILE+BASE_TILE*0.35,y*BASE_TILE+BASE_TILE*0.55,BASE_TILE*0.2,0,Math.PI*2);offCtx.fill();
+    offCtx.beginPath();offCtx.arc(x*BASE_TILE+BASE_TILE*0.65,y*BASE_TILE+BASE_TILE*0.45,BASE_TILE*0.18,0,Math.PI*2);offCtx.fill();
+  }
+  // Iron resource sparkle
+  if(tile.iron&&techs.has('metallurgy')){
+    offCtx.fillStyle='rgba(180,180,220,0.5)';
+    offCtx.fillRect(x*BASE_TILE+2,y*BASE_TILE+2,4,4);
+  }
+}
+
+function buildOffscreen(){
+  if(!offCtx) rebuildOffscreen();
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) renderTile(x,y);
+}
+
+function render(){
+  let W=gc.width,H=gc.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Camera
+  let tileSize=BASE_TILE*zoom;
+  let worldW=COLS*tileSize,worldH=ROWS*tileSize;
+  camX=clamp(camX,0,Math.max(0,worldW-W));
+  camY=clamp(camY,0,Math.max(0,worldH-H));
+
+  ctx.save();
+  ctx.translate(-camX,-camY);
+  ctx.scale(zoom,zoom);
+
+  // Draw tile map
+  if(offscreen){
+    ctx.drawImage(offscreen,0,0);
+  }
+
+  // Water animation overlay
+  let wavePhase=tick*0.04;
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    let t=map[y][x].type;
+    if(t===T.WATER||t===T.DEEP){
+      let alpha=0.04+Math.sin(wavePhase+x*0.5+y*0.4)*0.025;
+      ctx.fillStyle=`rgba(100,180,255,${alpha})`;
+      ctx.fillRect(x*BASE_TILE,y*BASE_TILE,BASE_TILE,BASE_TILE);
+    }
+    if(map[y][x].plague){
+      ctx.fillStyle='rgba(80,180,60,0.18)';
+      ctx.fillRect(x*BASE_TILE,y*BASE_TILE,BASE_TILE,BASE_TILE);
+    }
+  }
+
+  // Clan territory tint
+  for(let c of clans){
+    if(c.members.length<3) continue;
+    let members=entities.filter(e=>e.type==='human'&&e.clanId===c.id);
+    for(let m of members){
+      let mx=m.x*BASE_TILE,my=m.y*BASE_TILE;
+      let r=parseInt(c.color.slice(1,3),16);
+      let g=parseInt(c.color.slice(3,5),16);
+      let b2=parseInt(c.color.slice(5,7),16);
+      ctx.fillStyle=`rgba(${r},${g},${b2},0.07)`;
+      ctx.fillRect(mx-BASE_TILE*1.5,my-BASE_TILE*1.5,BASE_TILE*3,BASE_TILE*3);
+    }
+  }
+
+  // Draw entities
+  ctx.font=`${BASE_TILE*0.75}px serif`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  let fs=BASE_TILE*0.72;
+  ctx.font=`${fs}px serif`;
+
+  for(let e of entities){
+    let px=e.x*BASE_TILE+BASE_TILE/2,py=e.y*BASE_TILE+BASE_TILE/2;
+    if(px+BASE_TILE<camX/zoom||py+BASE_TILE<camY/zoom||px-BASE_TILE>camX/zoom+gc.width/zoom||py-BASE_TILE>camY/zoom+gc.height/zoom) continue;
+
+    if(e.type==='tree'){
+      ctx.font=`${BASE_TILE*0.82}px serif`;
+      ctx.fillText('🌲',px,py);
+    } else if(e.type==='food'){
+      ctx.font=`${BASE_TILE*0.55}px serif`;
+      ctx.fillText('🍎',px,py);
+    } else if(e.type==='house'){
+      // Draw house SVG-like shape
+      let c2=getClan(e.clanId);
+      let col=c2?c2.color:'#c8a060';
+      // Wall
+      ctx.fillStyle=col;
+      ctx.fillRect(e.x*BASE_TILE+4,e.y*BASE_TILE+12,BASE_TILE-8,BASE_TILE-14);
+      // Roof
+      ctx.fillStyle=shadeColor(col,-40);
+      ctx.beginPath();
+      ctx.moveTo(e.x*BASE_TILE+2,e.y*BASE_TILE+13);
+      ctx.lineTo(e.x*BASE_TILE+BASE_TILE/2,e.y*BASE_TILE+2);
+      ctx.lineTo(e.x*BASE_TILE+BASE_TILE-2,e.y*BASE_TILE+13);
+      ctx.closePath();ctx.fill();
+      // Door
+      ctx.fillStyle='rgba(0,0,0,0.35)';
+      ctx.fillRect(e.x*BASE_TILE+BASE_TILE/2-3,e.y*BASE_TILE+BASE_TILE-9,6,9);
+      // Clan flag
+      if(c2){
+        ctx.fillStyle=c2.color;
+        ctx.fillRect(e.x*BASE_TILE+BASE_TILE-6,e.y*BASE_TILE+2,5,3);
+      }
+    } else if(e.type==='boat'){
+      ctx.font=`${BASE_TILE*0.75}px serif`;
+      ctx.fillText('⛵',px,py);
+    } else if(e.type==='resource'){
+      ctx.font=`${BASE_TILE*0.55}px serif`;
+      ctx.fillText('💎',px,py);
+    } else if(e.type==='animal'){
+      let emoji='🐾';
+      let cfg=e.cfg;
+      if(cfg.t==='deer') emoji='🦌';
+      else if(cfg.t==='rabbit') emoji='🐇';
+      else if(cfg.t==='boar') emoji='🐗';
+      else if(cfg.t==='wolf') emoji='🐺';
+      else if(cfg.t==='bear') emoji='🐻';
+      else if(cfg.t==='sheep') emoji='🐑';
+      ctx.font=`${BASE_TILE*0.72}px serif`;
+      ctx.fillText(emoji,px,py);
+    } else if(e.type==='human'){
+      // Draw WorldBox-style human figure
+      drawHuman(ctx,e,px,py);
+    }
+  }
+
+  // Fires
+  for(let f of fires){
+    let px=f.x*BASE_TILE+BASE_TILE/2,py=f.y*BASE_TILE+BASE_TILE/2;
+    let flicker=0.7+Math.sin(tick*0.3+f.x*2)*0.3;
+    ctx.font=`${BASE_TILE*0.9*flicker}px serif`;
+    ctx.fillText('🔥',px,py);
+  }
+
+  ctx.restore();
+  document.getElementById('zoomInfo').textContent=`ZOOM ${zoom.toFixed(1)}×`;
+}
+
+function drawHuman(ctx,h,px,py){
+  let t=BASE_TILE;
+  let clan=getClan(h.clanId);
+  let cColor=clan?clan.color:'#aaaaaa';
+
+  // Shadow
+  ctx.fillStyle='rgba(0,0,0,0.2)';
+  ctx.beginPath();ctx.ellipse(px,py+t*0.38,t*0.22,t*0.08,0,0,Math.PI*2);ctx.fill();
+
+  // Body (clothes or skin)
+  let bodyColor=h.clothes?cColor:h.skin;
+  ctx.fillStyle=bodyColor;
+  ctx.beginPath();ctx.ellipse(px,py+t*0.1,t*0.16,t*0.22,0,0,Math.PI*2);ctx.fill();
+
+  // Head
+  ctx.fillStyle=h.skin;
+  ctx.beginPath();ctx.arc(px,py-t*0.18,t*0.16,0,Math.PI*2);ctx.fill();
+
+  // Eyes
+  ctx.fillStyle='#222';
+  ctx.beginPath();ctx.arc(px-t*0.06,py-t*0.2,t*0.025,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(px+t*0.06,py-t*0.2,t*0.025,0,Math.PI*2);ctx.fill();
+
+  // King crown
+  if(h.isKing){
+    ctx.fillStyle='#ffd700';
+    ctx.font=`${t*0.35}px serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('👑',px,py-t*0.44);
+  }
+
+  // Weapon icon
+  if(h.weapon){
+    ctx.font=`${t*0.3}px serif`;
+    ctx.fillText(h.weapon==='sword'?'⚔️':'🗿',px+t*0.3,py-t*0.05);
+  }
+
+  // War state
+  if(h.state==='war'){
+    ctx.fillStyle='rgba(255,60,60,0.9)';
+    ctx.font=`${t*0.28}px serif`;
+    ctx.fillText('⚔️',px+t*0.28,py-t*0.28);
+  }
+
+  // Build state
+  if(h.state==='build'){
+    ctx.font=`${t*0.28}px serif`;
+    ctx.fillText('🔨',px+t*0.28,py-t*0.28);
+  }
+
+  // Health bar (only when hurt)
+  if(h.health<h.maxHealth*0.8){
+    let bw=t*0.7,bh=3,bx=px-bw/2,by=py-t*0.42;
+    ctx.fillStyle='rgba(0,0,0,0.5)';
+    ctx.fillRect(bx,by,bw,bh);
+    let ratio=h.health/h.maxHealth;
+    ctx.fillStyle=ratio>0.5?'#5c5':'#c55';
+    ctx.fillRect(bx,by,bw*ratio,bh);
+  }
+
+  // Clan color dot
+  if(clan){
+    ctx.fillStyle=cColor;
+    ctx.beginPath();ctx.arc(px+t*0.18,py+t*0.3,t*0.065,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.3)';ctx.lineWidth=0.5;ctx.stroke();
+  }
+}
+
+function shadeColor(hex,amt){
+  let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  r=clamp(r+amt,0,255);g=clamp(g+amt,0,255);b=clamp(b+amt,0,255);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function updateStats(){
+  let humans=entities.filter(e=>e.type==='human');
+  let n=humans.length;
+  let animals=entities.filter(e=>e.type==='animal').length;
+  let houses=entities.filter(e=>e.type==='house').length;
+  let boats=entities.filter(e=>e.type==='boat').length;
+  let res=entities.filter(e=>e.type==='resource').length;
+  let avgInt=n?humans.reduce((s,h)=>s+h.intel,0)/n:0;
+  let avgStr=n?humans.reduce((s,h)=>s+h.str,0)/n:0;
+  let kings=humans.filter(h=>h.isKing).length;
+
+  document.getElementById('tPop').textContent=n;
+  document.getElementById('tClan').textContent=clans.length;
+  document.getElementById('tHouse').textContent=houses;
+  document.getElementById('tAnimal').textContent=animals;
+  document.getElementById('tWar').textContent=wars.length;
+  document.getElementById('yearBadge').textContent=`YEAR ${year}`;
+  document.getElementById('sYear').textContent=year;
+  document.getElementById('sPop').textContent=n;
+  document.getElementById('sClans').textContent=clans.length;
+  document.getElementById('sKings').textContent=kings;
+  document.getElementById('sWars').textContent=wars.length;
+  document.getElementById('sBirths').textContent=births;
+  document.getElementById('sDeaths').textContent=deaths;
+  document.getElementById('sInt').textContent=avgInt.toFixed(1);
+  document.getElementById('sStr').textContent=avgStr.toFixed(1);
+  document.getElementById('sHouses').textContent=houses;
+  document.getElementById('sAnim').textContent=animals;
+  document.getElementById('sRes').textContent=res;
+  document.getElementById('sBoats').textContent=boats;
+
+  let era=ERAS.filter(e=>year>=e.min).pop()||ERAS[0];
+  document.getElementById('eraName').textContent=era.name;
+  document.getElementById('eraSub').textContent=era.sub;
+
+  // Techs
+  document.getElementById('techList').innerHTML=TECH_DEFS.map(t=>
+    `<div class="tech-item ${techs.has(t.id)?'done':'lock'}">${techs.has(t.id)?'✓':'○'} ${t.name}</div>`
+  ).join('');
+
+  // Clan legend
+  let clanHtml=clans.slice(0,12).map(c=>{
+    let n2=c.members.filter(id=>entities.find(e=>e.id===id)).length;
+    let atWar=c.atWarWith.length>0?' ⚔️':'';
+    return `<div class="clan-row"><div class="clan-dot" style="background:${c.color}"></div><span class="clan-name">${c.name}${atWar}</span><span class="clan-pop">${n2}</span></div>`;
+  }).join('');
+  document.getElementById('clanList').innerHTML=clanHtml||'<span style="color:var(--text2);font-size:10px">No clans yet...</span>';
+}
+
+// ─── TOOL USE ────────────────────────────────────────────────────────────────
+function useToolAt(wx,wy){
+  if(wx<0||wy<0||wx>=COLS||wy>=ROWS) return;
+  wx=wx|0;wy=wy|0;
+
+  if(currentTool==='human'){
+    if(!walkable(wx,wy)) return;
+    entities.push(mkHuman(wx+Math.random()*0.6-0.3,wy+Math.random()*0.6-0.3));
+    if(Math.random()<0.2) log(`Year ${year}: A human placed by divine hand.`);
+  } else if(currentTool==='animal'){
+    if(!walkable(wx,wy)) return;
+    let cfg=ANIMAL_TYPES[Math.random()*ANIMAL_TYPES.length|0];
+    entities.push(mkAnimal(wx+Math.random()-0.5,wy+Math.random()-0.5,cfg));
+  } else if(currentTool==='food'){
+    for(let i=0;i<4;i++){
+      let ox=(wx+(Math.random()-0.5)*3)|0,oy=(wy+(Math.random()-0.5)*3)|0;
+      if(ox>=0&&oy>=0&&ox<COLS&&oy<ROWS&&walkable(ox,oy)) mkFood(ox,oy,25+Math.random()*15|0);
+    }
+  } else if(currentTool==='tree'){
+    if(!walkable(wx,wy)) return;
+    map[wy][wx].type=T.FOREST;
+    entities.push({id:uid(),type:'tree',x:wx,y:wy,age:0,fruited:0});
+    renderTile(wx,wy);
+  } else if(currentTool==='fire'){
+    fires.push({x:wx,y:wy,life:500+Math.random()*300|0,r:1.5});
+    log(`Year ${year}: 🔥 Divine fire falls!`,'war');
+  } else if(currentTool==='rain'){
+    for(let r=-2;r<=2;r++) for(let c2=-2;c2<=2;c2++){
+      let nx=wx+c2,ny=wy+r;
+      if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS){
+        fires=fires.filter(f=>dist(f,{x:nx,y:ny})>1.5);
+        if(map[ny][nx].plague) map[ny][nx].plague=false;
+        if(map[ny][nx].type===T.GRASS&&Math.random()<0.3){map[ny][nx].type=T.FOREST;renderTile(nx,ny)}
+      }
+    }
+  } else if(currentTool==='lightning'){
+    fires.push({x:wx,y:wy,life:200,r:0.8});
+    let near=entities.find(e=>dist(e,{x:wx,y:wy})<1.5&&e.type==='human');
+    if(near){dieHuman(near);log(`Year ${year}: ⚡ Lightning struck a human!`,'war')}
+    else log(`Year ${year}: ⚡ Lightning!`,'war');
+  } else if(currentTool==='plague'){
+    plagueActive=true;plaguePos={x:wx,y:wy};
+    map[wy][wx].plague=true;
+    log(`Year ${year}: ☠️ Plague spreads across the land!`,'war');
+  } else if(currentTool==='smite'){
+    let killed=entities.filter(e=>e.type==='human'&&dist(e,{x:wx,y:wy})<2);
+    killed.forEach(h=>{dieHuman(h)});
+    let akilled=entities.filter(e=>e.type==='animal'&&dist(e,{x:wx,y:wy})<2);
+    akilled.forEach(a=>{rm(a.id)});
+    if(killed.length>0) log(`Year ${year}: 💀 Smited by divine wrath!`,'war');
+  } else if(currentTool==='land'){
+    for(let r=-1;r<=1;r++) for(let c2=-1;c2<=1;c2++){
+      let nx=wx+c2,ny=wy+r;
+      if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS){
+        if(map[ny][nx].type===T.DEEP) map[ny][nx].type=T.WATER;
+        else if(map[ny][nx].type===T.WATER) map[ny][nx].type=T.SAND;
+        else if(map[ny][nx].type===T.SAND) map[ny][nx].type=T.GRASS;
+        renderTile(nx,ny);
+      }
+    }
+  } else if(currentTool==='water'){
+    for(let r=-1;r<=1;r++) for(let c2=-1;c2<=1;c2++){
+      let nx=wx+c2,ny=wy+r;
+      if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS){map[ny][nx].type=T.WATER;renderTile(nx,ny)}
+    }
+  } else if(currentTool==='mountain'){
+    for(let r=-1;r<=1;r++) for(let c2=-1;c2<=1;c2++){
+      let nx=wx+c2,ny=wy+r;
+      if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS){
+        map[ny][nx].type=T.MOUNTAIN;
+        entities.filter(e=>e.x===nx&&e.y===ny&&(e.type==='human'||e.type==='animal')).forEach(e=>{
+          if(e.type==='human') dieHuman(e); else rm(e.id);
+        });
+        renderTile(nx,ny);
+      }
+    }
+  } else if(currentTool==='desert'){
+    for(let r=-1;r<=1;r++) for(let c2=-1;c2<=1;c2++){
+      let nx=wx+c2,ny=wy+r;
+      if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS){map[ny][nx].type=T.DESERT;renderTile(nx,ny)}
+    }
+  } else if(currentTool==='gold'){
+    let near=entities.filter(e=>e.type==='human'&&dist(e,{x:wx,y:wy})<6);
+    near.forEach(h=>{h.gold+=30;h.hunger=Math.min(100,h.hunger+30)});
+    let c2=near[0]&&getClan(near[0].clanId);
+    if(c2){c2.gold+=100}
+    if(near.length) log(`Year ${year}: 💰 Divine gold bestowed!`,'hi');
+  } else if(currentTool==='peace'){
+    let near=entities.find(e=>e.type==='human'&&dist(e,{x:wx,y:wy})<6&&e.clanId);
+    if(near){
+      let c2=getClan(near.clanId);
+      if(c2&&c2.atWarWith.length>0){
+        [...c2.atWarWith].forEach(wid=>endWar(c2.id,wid));
+        log(`Year ${year}: ☮️ Divine peace upon ${c2.name}!`,'good');
+      }
+    }
+  } else if(currentTool==='war'){
+    let near=entities.filter(e=>e.type==='human'&&dist(e,{x:wx,y:wy})<6&&e.clanId);
+    let cids=[...new Set(near.map(h=>h.clanId))].filter(Boolean);
+    if(cids.length>=2){
+      let a=getClan(cids[0]),b=getClan(cids[1]);
+      if(a&&b&&!isAtWar(a.id,b.id)){
+        a.atWarWith.push(b.id);b.atWarWith.push(a.id);
+        wars.push({id:uid(),a:a.id,b:b.id,age:0});
+        log(`Year ${year}: ⚔️ Divine war! ${a.name} vs ${b.name}!`,'war');
+      }
+    }
+  }
+}
+
+// ─── INPUT ───────────────────────────────────────────────────────────────────
+function worldPos(e){
+  let rect=gc.getBoundingClientRect();
+  let cx=(e.clientX-rect.left);
+  let cy=(e.clientY-rect.top);
+  let wx=(cx+camX)/zoom/BASE_TILE;
+  let wy=(cy+camY)/zoom/BASE_TILE;
+  return {x:wx|0,y:wy|0,fx:wx,fy:wy};
+}
+
+gc.addEventListener('wheel',e=>{
+  if(!gameRunning) return;
+  e.preventDefault();
+  let rect=gc.getBoundingClientRect();
+  let mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  let wbx=(mx+camX)/zoom,wby=(my+camY)/zoom;
+  let factor=e.deltaY<0?1.15:0.87;
+  zoom=clamp(zoom*factor,0.3,4.0);
+  camX=wbx*zoom-mx;
+  camY=wby*zoom-my;
+},{passive:false});
+
+gc.addEventListener('mousedown',e=>{
+  if(!gameRunning) return;
+  if(e.button===1||e.altKey){mpan=true;lastMX=e.clientX;lastMY=e.clientY;e.preventDefault();return}
+  mdown=true;
+  let p=worldPos(e);
+  useToolAt(p.x,p.y);
+});
+gc.addEventListener('mousemove',e=>{
+  if(!gameRunning) return;
+  if(mpan){
+    camX-=e.clientX-lastMX;camY-=e.clientY-lastMY;
+    lastMX=e.clientX;lastMY=e.clientY;return;
+  }
+  if(mdown&&(e.buttons&1)){
+    let p=worldPos(e);useToolAt(p.x,p.y);
+  }
+  // Tooltip
+  let p=worldPos(e);
+  let tip=document.getElementById('tip');
+  let human=entities.find(en=>en.type==='human'&&Math.abs(en.x-p.x)<1&&Math.abs(en.y-p.y)<1);
+  if(human){
+    let c=getClan(human.clanId);
+    tip.style.display='block';
+    tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';
+    tip.innerHTML=`<b>${human.isKing?'👑 King':'Human'} Gen.${human.gen}</b>
+Clan: ${c?`<span style="color:${c.color}">${c.name}</span>`:'None'}<br>
+Age: ${human.age.toFixed(1)} / ${human.maxAge}<br>
+Health: ${human.health.toFixed(0)} / ${human.maxHealth}<br>
+Hunger: ${human.hunger.toFixed(0)}<br>
+Str: ${human.str.toFixed(1)} | Int: ${human.intel.toFixed(1)}<br>
+State: ${human.state}<br>
+Weapon: ${human.weapon||'none'} | Clothes: ${human.clothes?'✓':'✗'}<br>
+Gold: ${human.gold} | Resources: ${human.resources}`;
+  } else {
+    let anim=entities.find(en=>en.type==='animal'&&Math.abs(en.x-p.x)<1&&Math.abs(en.y-p.y)<1);
+    if(anim){
+      tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';
+      tip.innerHTML=`<b>${anim.cfg.e} ${anim.cfg.t}</b>Age: ${anim.age.toFixed(1)}<br>Health: ${anim.health.toFixed(0)}<br>Str: ${anim.cfg.str}`;
+    } else {
+      tip.style.display='none';
+    }
+  }
+});
+gc.addEventListener('mouseup',()=>{mdown=false;mpan=false});
+gc.addEventListener('mouseleave',()=>{mdown=false;mpan=false;document.getElementById('tip').style.display='none'});
+gc.addEventListener('contextmenu',e=>{e.preventDefault();mpan=false});
+
+// Touch
+let touchStart={};
+gc.addEventListener('touchstart',e=>{
+  if(!gameRunning) return;
+  e.preventDefault();
+  let t=e.touches[0];
+  touchStart={x:t.clientX,y:t.clientY,time:Date.now()};
+  let p=worldPos(t);useToolAt(p.x,p.y);
+},{passive:false});
+gc.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===2){
+    // Pinch zoom
+  } else {
+    let t=e.touches[0];
+    camX-=(t.clientX-touchStart.x)*0.5;
+    camY-=(t.clientY-touchStart.y)*0.5;
+    touchStart={x:t.clientX,y:t.clientY};
+  }
+},{passive:false});
+
+function T2(tool){
+  currentTool=tool;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  let btn=document.getElementById('tool-'+tool);
+  if(btn) btn.classList.add('on');
+}
+window.T=T2;
+
+function togglePause(){
+  paused=!paused;
+  document.getElementById('btnPause').textContent=paused?'▶':'⏸';
+  if(!paused&&gameRunning){cancelAnimationFrame(animId);animId=requestAnimationFrame(gameTick)}
+}
+
+function setSpd(s){
+  speed=s;
+  ['s1','s3','s8'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  if(s===1) document.getElementById('s1').classList.add('on');
+  else if(s===3) document.getElementById('s3').classList.add('on');
+  else document.getElementById('s8').classList.add('on');
+}
+
+function resize(){
+  gc.width=wrap.clientWidth;gc.height=wrap.clientHeight;
+  if(gameRunning) buildOffscreen();
+}
+
+function newWorld(){
+  cancelAnimationFrame(animId);
+  entities=[];fires=[];clans=[];wars=[];logs=[];techs=new Set();
+  year=1;tick=0;births=0;deaths=0;activeWars=0;uid_n=0;
+  plagueActive=false;plaguePos=null;
+  document.getElementById('logEl').innerHTML='';
+  COLS=Math.max(60,gc.width/BASE_TILE|0);
+  ROWS=Math.max(45,gc.height/BASE_TILE|0);
+  generateMap();
+  rebuildOffscreen();
+  buildOffscreen();
+  spawnWorldLife();
+  log('A new world is born.','hi');
+  if(!paused&&gameRunning) animId=requestAnimationFrame(gameTick);
+  else render();
+}
+
+function startGame(){
+  document.getElementById('intro').style.display='none';
+  gameRunning=true;
+  resize();
+  COLS=Math.max(60,gc.width/BASE_TILE|0);
+  ROWS=Math.max(45,gc.height/BASE_TILE|0);
+  generateMap();
+  rebuildOffscreen();
+  buildOffscreen();
+  spawnWorldLife();
+  log('Genesis begins. The world stirs.','hi');
+  animId=requestAnimationFrame(gameTick);
+}
+
+window.addEventListener('resize',resize);
+resize();
+</script>
+</body>
+</html>
